@@ -467,7 +467,7 @@ export const AdminUpload: React.FC = () => {
               <input
                 type="file"
                 required
-                accept=".pdf,.doc,.docx,.zip,.png,.jpg"
+                accept=".pdf,.doc,.docx,.zip"
                 onChange={handleFileChange}
                 className="w-full text-xs font-mono cursor-pointer"
               />

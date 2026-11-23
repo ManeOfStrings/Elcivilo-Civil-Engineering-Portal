@@ -91,7 +91,7 @@ export const FilePreviewModal: React.FC = () => {
               <a
                 href={previewDoc.fileUrl}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="noopener noreferrer nofollow"
                 className="p-1.5 sm:p-2 text-blueprint-200 hover:text-white hover:bg-blueprint-800 rounded-xl transition-colors flex items-center gap-1 text-xs font-mono font-semibold"
                 title="Open original file in new window"
               >
@@ -207,7 +207,7 @@ export const FilePreviewModal: React.FC = () => {
               <a
                 href={previewDoc.fileUrl}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="noopener noreferrer nofollow"
                 className="text-blueprint-600 dark:text-blueprint-400 font-semibold hover:underline flex items-center gap-1 text-[11px] sm:text-xs"
               >
                 <span>Full Window</span>
@@ -263,7 +263,7 @@ export const FilePreviewModal: React.FC = () => {
                         <a
                           href={previewDoc.fileUrl}
                           target="_blank"
-                          rel="noopener noreferrer"
+                          rel="noopener noreferrer nofollow"
                           className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-blueprint-700 hover:bg-blueprint-600 text-white font-mono text-xs font-bold transition-colors shadow-sm"
                         >
                           <ExternalLink className="w-4 h-4" />

@@ -168,6 +168,9 @@ interface PortalContextType {
 
 const PortalContext = createContext<PortalContextType | undefined>(undefined);
 
+// Session memory cache to prevent repeated network egress when downloading or viewing files
+const sessionBlobCache = new Map<string, Blob>();
+
 export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, isAdmin } = useAuth();
 
@@ -594,12 +597,28 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
 
     // 2. Real remote file (e.g. Supabase Storage or external HTTPS URL)
+    // Check in-memory session cache first to eliminate repeat network egress
+    if (sessionBlobCache.has(doc.fileUrl)) {
+      const fileBlob = sessionBlobCache.get(doc.fileUrl)!;
+      const blobUrl = URL.createObjectURL(fileBlob);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = safeName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 20000);
+      showToast(`Downloaded "${safeName}" (from local cache)`, 'success');
+      return;
+    }
+
     // Fetch as blob to enforce download filename across origins
     try {
       showToast(`Preparing download for "${safeName}"...`, 'info');
       const response = await fetch(doc.fileUrl, { mode: 'cors' });
       if (response.ok) {
         const fileBlob = await response.blob();
+        sessionBlobCache.set(doc.fileUrl, fileBlob);
         const blobUrl = URL.createObjectURL(fileBlob);
         const a = document.createElement('a');
         a.href = blobUrl;

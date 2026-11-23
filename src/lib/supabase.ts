@@ -29,6 +29,32 @@ export const supabase = createClient(
  */
 export const STORAGE_BUCKET = 'academic-vault';
 
+/**
+ * Optional Custom CDN / Cloudflare R2 proxy URL for $0 cached egress fees.
+ * Example: https://cdn.elcivilo.com or https://pub-xxxx.r2.dev or a Cloudflare Worker URL.
+ */
+export const STORAGE_CDN_URL = (import.meta.env.VITE_STORAGE_CDN_URL || '').replace(/\/$/, '');
+
+/**
+ * Transforms a Supabase Storage URL to use a custom CDN / Cloudflare R2 proxy URL
+ * when configured, offloading 100% of cached egress bandwidth from Supabase.
+ */
+export function getOptimizedFileUrl(url: string): string {
+  if (!url) return '';
+  if (!STORAGE_CDN_URL) return url;
+
+  // If already pointing to CDN, keep it
+  if (url.startsWith(STORAGE_CDN_URL)) return url;
+
+  // If it's a Supabase storage public URL, rewrite to the CDN proxy
+  const supabaseStoragePrefix = `${supabaseUrl}/storage/v1/object/public`;
+  if (url.startsWith(supabaseStoragePrefix)) {
+    return url.replace(supabaseStoragePrefix, STORAGE_CDN_URL);
+  }
+
+  return url;
+}
+
 export interface UploadProgressInfo {
   percent: number;
   loadedBytes: number;
@@ -38,6 +64,7 @@ export interface UploadProgressInfo {
 
 /**
  * Uploads a file to Supabase Storage with real-time streaming progress tracking
+ * and max 1-year browser/CDN caching headers to prevent repeated egress downloads.
  */
 export function uploadAcademicFile(
   file: File,
@@ -68,7 +95,9 @@ export function uploadAcademicFile(
       xhr.setRequestHeader('apikey', supabaseAnonKey);
       xhr.setRequestHeader('Authorization', `Bearer ${token || supabaseAnonKey}`);
       xhr.setRequestHeader('x-upsert', 'true');
-      xhr.setRequestHeader('cache-control', '3600');
+      // Set high cacheControl (1 year = 31536000 seconds, immutable) so browsers and CDNs
+      // cache the document locally instead of constantly re-requesting from Supabase origin.
+      xhr.setRequestHeader('cache-control', 'public, max-age=31536000, s-maxage=31536000, immutable');
       if (file.type) {
         xhr.setRequestHeader('Content-Type', file.type);
       }
@@ -101,8 +130,11 @@ export function uploadAcademicFile(
             speedText: 'Complete',
           });
           const { data: pubData } = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(filePath);
+          const rawUrl = pubData.publicUrl;
+          const publicUrl = getOptimizedFileUrl(rawUrl);
+
           resolve({
-            publicUrl: pubData.publicUrl,
+            publicUrl,
             storagePath: filePath,
           });
         } else {
