@@ -8,6 +8,7 @@ import { SearchModal } from '../common/SearchModal';
 import { UploadModal } from '../common/UploadModal';
 import { ToastContainer } from '../common/ToastContainer';
 import { ParticlesBackground } from '../common/ParticlesBackground';
+import { SnowfallOverlay } from '../common/SnowfallOverlay';
 import { usePortal } from '../../context/PortalContext';
 import { semestersData } from '../../data/initialData';
 
@@ -30,6 +31,9 @@ export const ElciviloLayout: React.FC = () => {
 
       {/* Dynamic Interactive Truss Particles */}
       <ParticlesBackground />
+
+      {/* Seasonal Snowfall & Bottom Snow Accumulation */}
+      <SnowfallOverlay />
 
       {/* Main Navbar */}
       <ElciviloNavbar />
